@@ -1,0 +1,33 @@
+name: Build BadLauncher
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Pobierz Amethyst
+        uses: actions/checkout@v4
+        with:
+          repository: AngelAuraMC/Amethyst-Android
+          ref: v3_openjdk
+          submodules: recursive
+
+      - name: Skonfiguruj Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Buduj APK
+        run: |
+          chmod +x gradlew
+          ./gradlew :app_pojavlauncher:assembleDebug
+
+      - name: Udostępnij APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: BadLauncher-APK
+          path: app_pojavlauncher/build/outputs/apk/debug/*.apk
